@@ -9,6 +9,7 @@ __version__ = "2.1.1"
 __author__ = "Claudio Sanches @ Automattic"
 __license__ = "MIT"
 
+import base64
 from requests import request
 from json import dumps as jsonencode
 from time import time
@@ -72,8 +73,14 @@ class API(object):
         auth = None
         headers = kwargs.get('headers', {})
         kwargs.pop('headers', None)
-        headers['user-agent'] = "WooCommerce API Client-Python/%s" % __version__
-        headers['accept'] = "application/json"
+        auth_string = f"{self.consumer_key}:{self.consumer_secret}"
+        auth_header = base64.b64encode(auth_string.encode()).decode('utf-8')
+        headers['user-agent'] = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+        headers['accept'] = "application/json, text/plain, */*"
+        headers["content-type"] = "application/json;charset=utf-8"
+        headers["authorization"] = f"Basic {auth_header}"
+        headers["origin"] = url.split('/wp-json')[0] if '/wp-json' in url else url
+        headers["referer"] = url.split('/wp-json')[0] if '/wp-json' in url else url
 
         if self.is_ssl is True and self.query_string_auth is False:
             auth = (self.consumer_key, self.consumer_secret)
@@ -95,7 +102,7 @@ class API(object):
             method=method,
             url=url,
             verify=self.verify_ssl,
-            auth=auth,
+            #auth=auth,
             params=params,
             data=data,
             timeout=self.timeout,
