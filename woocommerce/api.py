@@ -73,12 +73,12 @@ class API(object):
         auth = None
         headers = kwargs.get('headers', {})
         kwargs.pop('headers', None)
-        auth_string = f'{self.consumer_key}:{self.consumer_secret}'
+        auth_string = '{}:{}'.format(self.consumer_key, self.consumer_secret)
         auth_header = base64.b64encode(auth_string.encode()).decode('utf-8')
         headers['user-agent'] = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
         headers['accept'] = 'application/json, text/plain, */*'
         headers['content-type'] = 'application/json;charset=utf-8'
-        headers['authorization'] = f'Basic {auth_header}'
+        headers['authorization'] = 'Basic {}'.format(auth_header)
         headers['origin'] = url.split('/wp-json')[0] if '/wp-json' in url else url
 
 
